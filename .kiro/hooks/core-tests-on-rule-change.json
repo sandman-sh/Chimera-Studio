@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Core geometry and room tests on rule change",
+      "trigger": "PostFileSave",
+      "description": "When the Chimera rules (steering), fit/apply/operations/units code, room commit logic or geometry code is saved, run the focused geometry, Fit Lab, room and export tests.",
+      "matcher": "(\\.kiro[\\\\/]steering[\\\\/]chimera-rules\\.md|src[\\\\/]shared[\\\\/](fit|apply|operations|units|scene)\\.ts|src[\\\\/]server[\\\\/](rooms|db)\\.ts|src[\\\\/]server[\\\\/]geometry[\\\\/][^\\\\/]+\\.ts)$",
+      "action": {
+        "type": "command",
+        "command": "npm run test:core",
+        "timeout": 180
+      }
+    }
+  ]
+}
