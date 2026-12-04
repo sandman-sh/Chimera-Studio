@@ -57,7 +57,7 @@ export type AiStatus = {
   configured: boolean;
   provider: string;
   model: string | null;
-  /** Plain explanation when not configured, e.g. "META_API_KEY is not set on the server." */
+  /** Plain explanation when not configured, e.g. "OPENROUTER_API_KEY is not set on the server." */
   reason: string | null;
 };
 

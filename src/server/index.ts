@@ -2,6 +2,7 @@
 import { resolve } from "node:path";
 import { FixtureProvider } from "./ai/fixture.ts";
 import { MetaProvider, metaConfigFromEnv } from "./ai/meta.ts";
+import { OpenRouterProvider, openRouterConfigFromEnv } from "./ai/openrouter.ts";
 import type { AiProvider } from "./ai/provider.ts";
 import { createApp } from "./app.ts";
 import { Db } from "./db.ts";
@@ -11,10 +12,11 @@ import { log } from "./log.ts";
 import { RoomService } from "./rooms.ts";
 
 export function providerFromEnv(env = process.env): AiProvider {
-  const name = (env.AI_PROVIDER || "meta").toLowerCase();
+  const name = (env.AI_PROVIDER || "openrouter").toLowerCase();
   if (name === "fixture") return new FixtureProvider();
-  if (name !== "meta") log.warn("unknown AI_PROVIDER, using meta", { name });
-  return new MetaProvider(metaConfigFromEnv(env));
+  if (name === "meta") return new MetaProvider(metaConfigFromEnv(env));
+  if (name !== "openrouter") log.warn("unknown AI_PROVIDER, using openrouter", { name });
+  return new OpenRouterProvider(openRouterConfigFromEnv(env));
 }
 
 export async function startServer(opts: { port: number; host: string; dataDir: string; dev: boolean; ai?: AiProvider }) {

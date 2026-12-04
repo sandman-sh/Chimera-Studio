@@ -36,7 +36,7 @@ npm start
 
 Open **http://127.0.0.1:3000**. For development with hot reload, use `npm run dev`.
 
-Set `AI_PROVIDER=fixture` in `.env` to explore the guided examples without a key. This mode uses a deterministic planner for supported demo prompts; geometry, fit checks, collaboration and exports still run normally. For live Siro prompts, set `AI_PROVIDER=meta` and add `META_API_KEY` to `.env`. The key is read by the server and is never required in frontend code. The interface identifies which mode is active. If startup fails, confirm Node 24 or newer, run `npm ci` and `npm run build`, then inspect the server log. If live prompts are unavailable, check `/api/health` and the server-side AI configuration.
+Set `AI_PROVIDER=fixture` in `.env` to explore the guided examples without a key. This mode uses a deterministic planner for supported demo prompts; geometry, fit checks, collaboration and exports still run normally. For live Siro prompts, set `AI_PROVIDER=openrouter` and add `OPENROUTER_API_KEY` to `.env`. The default `openrouter/free` router selects an available free model that supports structured output; set `OPENROUTER_MODEL` to a specific model ID if you prefer one. The key is read by the server and is never required in frontend code. The interface identifies which mode is active. If startup fails, confirm Node 24 or newer, run `npm ci` and `npm run build`, then inspect the server log. If live prompts are unavailable, check `/api/health` and the server-side AI configuration.
 
 ### Guided examples
 
@@ -69,10 +69,10 @@ The app intentionally runs as **one Node process**. SQLite, generated files and 
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `AI_PROVIDER` | `meta` | Live Meta Model API planner, or `fixture` for offline examples. |
-| `META_API_KEY` | unset | Server-side key for live AI requests. |
-| `META_MODEL` | `muse-spark-1.3` | Live planning model. |
-| `META_BASE_URL` | `https://api.meta.ai/v1` | Provider endpoint. |
+| `AI_PROVIDER` | `openrouter` | Live OpenRouter planner, `meta` for the legacy Meta provider, or `fixture` for offline examples. |
+| `OPENROUTER_API_KEY` | unset | Server-side key for live AI requests. |
+| `OPENROUTER_MODEL` | `openrouter/free` | Router for available free models, or a specific OpenRouter model ID. |
+| `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | Provider endpoint. |
 | `AI_TIMEOUT_MS` | `60000` | AI request timeout in milliseconds. |
 | `AI_RATE_LIMIT_PER_IP`, `AI_RATE_LIMIT_GLOBAL` | `30`, `300` | Hourly live AI request limits. |
 | `HOST`, `PORT` | `127.0.0.1`, `3000` | Server listen address and port. |
@@ -80,7 +80,7 @@ The app intentionally runs as **one Node process**. SQLite, generated files and 
 | `TRUST_PROXY` | unset | Set to `1` behind a trusted reverse proxy for visitor IP rate limits. |
 | `GEOMETRY_TIMEOUT_MS` | `15000` | Time limit for a geometry build. |
 
-Shell environment variables override `.env`. Local `.env` and `data/` are ignored by Git. Do not use a public frontend variable for `META_API_KEY`.
+Shell environment variables override `.env`. Local `.env` and `data/` are ignored by Git. Do not use a public frontend variable for `OPENROUTER_API_KEY`.
 
 ## Testing
 
@@ -88,14 +88,14 @@ Shell environment variables override `.env`. Local `.env` and `data/` are ignore
 npm run typecheck
 npm test
 npm run test:e2e
-npm run smoke:ai  # optional; requires a live META_API_KEY and consumes quota
+npm run smoke:ai  # optional; requires a live OPENROUTER_API_KEY and consumes free-tier quota
 ```
 
 Browser tests cover the guided examples, two-person editing, stale proposal recovery, exports, keyboard use and narrow layouts. By default they use installed Microsoft Edge. To use bundled Chromium, install it with `npx playwright install chromium` and set `PW_CHANNEL=chromium`. Tests write screenshots to `test-results/`; set `UPDATE_SCREENSHOTS=1` only when intentionally refreshing the tracked documentation images.
 
 ## Deployment
 
-Deploy the included [Dockerfile](Dockerfile) to a service that supports one persistent Node instance, a mounted volume, HTTPS and WebSockets. Keep `META_API_KEY` in the host's secret settings, set `HOST=0.0.0.0`, put `DATA_DIR` on the volume, and keep the instance count at one. Set `TRUST_PROXY=1` behind a trusted TLS proxy so rate limits use visitor IPs. After deployment, open `/api/health`, complete an example in two browser windows, download a 3MF, then restart the service and confirm the room still exists.
+Deploy the included [Dockerfile](Dockerfile) to a service that supports one persistent Node instance, a mounted volume, HTTPS and WebSockets. Set `AI_PROVIDER=openrouter` and keep `OPENROUTER_API_KEY` in the host's secret settings. Set `HOST=0.0.0.0`, put `DATA_DIR` on the volume, and keep the instance count at one. Set `TRUST_PROXY=1` behind a trusted TLS proxy so rate limits use visitor IPs. After deployment, open `/api/health`, complete an example in two browser windows, download a 3MF, then restart the service and confirm the room still exists.
 
 The Vite frontend can be served by a static host, but this repository's backend cannot be deployed unchanged as stateless functions. Replacing SQLite with a hosted database alone does not address generated files and realtime room coordination.
 

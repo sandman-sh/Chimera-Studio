@@ -1,21 +1,21 @@
 // Live AI smoke test: a real provider request through the full pipeline.
-// prompt -> Meta Model API (json_schema structured output) -> validation -> Forma build -> Fit Lab -> apply -> GLB.
-// Run: npm run smoke:ai   (reads META_API_KEY, optional META_BASE_URL / META_MODEL from .env)
+// prompt -> OpenRouter (json_schema structured output) -> validation -> Forma build -> Fit Lab -> apply -> GLB.
+// Run: npm run smoke:ai   (reads OPENROUTER_API_KEY and optional OPENROUTER_MODEL from .env)
 // Exit codes: 0 pass, 1 fail, 2 not configured.
-import { MetaProvider, metaConfigFromEnv } from "../../src/server/ai/meta.ts";
+import { OpenRouterProvider, openRouterConfigFromEnv } from "../../src/server/ai/openrouter.ts";
 import { DEMO_PROMPTS } from "../../src/shared/example.ts";
 import { MINA, makeService, tempDir } from "../helpers.ts";
 
 process.env.LOG_SILENT ??= "1";
-const cfg = metaConfigFromEnv();
+const cfg = openRouterConfigFromEnv();
 if (!cfg.apiKey) {
-  console.log("SKIP: META_API_KEY is not set. Copy .env.example to .env and add a key.");
+  console.log("SKIP: OPENROUTER_API_KEY is not set. Copy .env.example to .env and add a key.");
   process.exit(2);
 }
-console.log(`Provider: meta  model: ${cfg.model}  endpoint: ${cfg.baseUrl}`);
+console.log(`Provider: openrouter  model: ${cfg.model}  endpoint: ${cfg.baseUrl}`);
 
 const tmp = tempDir("chimera-smoke-");
-const ctx = makeService(tmp.dir, new MetaProvider(cfg));
+const ctx = makeService(tmp.dir, new OpenRouterProvider(cfg));
 let code = 0;
 try {
   const { service } = ctx;
